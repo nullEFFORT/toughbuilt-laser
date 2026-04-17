@@ -1,0 +1,26 @@
+# Runtime data — never commit
+**/data/
+**/certs/
+**/*.crt
+**/*.key
+**/*.pem
+**/*.mobileconfig
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker / compose state
+docker-compose.override.yaml
+.env

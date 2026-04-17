@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deck Tool — Laser + OpenSCAD</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <h1>Deck Tool</h1>
+  <div id="status" class="pill">connecting…</div>
+</header>
+
+<main>
+  <section class="capture">
+    <h2>Capture</h2>
+    <form id="arm-form">
+      <input id="label" type="text" placeholder="measurement label (e.g. deck_width)" required
+             pattern="[A-Za-z_][A-Za-z0-9_]*" autocomplete="off">
+      <button type="submit" id="arm-btn">Arm</button>
+      <button type="button" id="disarm-btn">Cancel</button>
+    </form>
+    <div id="armed-msg"></div>
+    <h3>Captured</h3>
+    <ul id="meas-list"></ul>
+  </section>
+
+  <section class="preview">
+    <h2>Preview</h2>
+    <img id="preview" alt="OpenSCAD render" src="/api/render.png?size=640">
+    <div class="render-msg" id="render-msg"></div>
+  </section>
+
+  <section class="source">
+    <h2>project.scad</h2>
+    <textarea id="source" spellcheck="false"></textarea>
+    <button id="save-source">Save</button>
+  </section>
+</main>
+
+<script src="/static/main.js"></script>
+</body>
+</html>

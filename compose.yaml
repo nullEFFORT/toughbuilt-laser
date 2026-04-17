@@ -1,0 +1,52 @@
+# Deck Tool: ToughBuilt laser measure → OpenSCAD web hub.
+#
+# Two services:
+#   openscad-hub   — web UI + MCP + OpenSCAD CLI renders, owns the .scad files
+#   toughbuilt-ble — BlueZ + bleak bridge; posts every laser notification to hub
+#
+# Networking:
+#   openscad-hub publishes 8787 on the host. Reachable from the LAN at
+#   http://<unraid-ip>:8787/ for the web UI and http://<unraid-ip>:8787/mcp for MCP.
+#   toughbuilt-ble runs net=host because BlueZ on Linux needs direct access to
+#   /var/run/dbus and the host's hci0 adapter.
+
+services:
+  openscad-hub:
+    build: ./hub
+    container_name: openscad-hub
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    volumes:
+      - /mnt/user/appdata/deck-tool/data:/data
+    environment:
+      DATA_DIR: /data
+      LOG_LEVEL: INFO
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8787/api/measurements', timeout=3).status == 200 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  toughbuilt-ble:
+    build: ./ble-bridge
+    container_name: toughbuilt-ble
+    restart: unless-stopped
+    # BlueZ + bleak need host networking and D-Bus access. `privileged` is the
+    # blunt instrument that avoids fighting every capability individually; trim
+    # to specific caps once we confirm it works.
+    network_mode: host
+    privileged: true
+    # Self-contained BlueZ: the container runs its own dbus + bluetoothd against
+    # the host's hci0. We deliberately do NOT mount the host's /var/run/dbus
+    # because Unraid has no bluetoothd running there. We also do NOT persist
+    # /var/lib/bluetooth — the laser refuses bonded devices, so every session
+    # must look fresh to the device.
+    environment:
+      HUB_URL: "http://127.0.0.1:8787"
+      # App matches these substrings in the advertised name ("ToughBuilt 165' Laser")
+      DEVICE_NAME_MATCHES: "165,Laser"
+      LOG_LEVEL: "INFO"
+    depends_on:
+      - openscad-hub
